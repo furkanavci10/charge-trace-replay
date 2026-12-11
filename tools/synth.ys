@@ -1,0 +1,14 @@
+# Yosys 综合脚本：组帧器顶层，检查可综合性与锁存器
+read_verilog rtl/framer_store.v
+read_verilog rtl/framer_packer.v
+read_verilog rtl/framer_ingest.v
+read_verilog rtl/framer_tx.v
+read_verilog rtl/framer_audit.v
+read_verilog rtl/framer_top.v
+synth -top framer_top
+# 锁存器检查：abc 后统计 $dlatch（应为 0）
+stat
+select -assert-count 0 t:\$dlatch
+select -assert-count 0 t:\$_DLATCH_P_
+select -assert-count 0 t:\$_DLATCH_N_
+write_json build/synth.json
