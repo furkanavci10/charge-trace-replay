@@ -16,12 +16,12 @@ module client_audit_probe;
     integer mode,tick,held=0,client0_accepted=0,client1_accepted=0;
     always #5 clk=~clk;
     always @(posedge clk) begin
-        if(packet_end && sent_epoch==8'h0d && sent_group==8'hff) terminal_new=tick;
+        if(packet_end && sent_epoch==8'h0d && sent_group==8'hff) terminal_new=tick-1;
         if(receipt_ack0) confirmed0=confirmed0+1;
         if(receipt_ack1) confirmed1=confirmed1+1;
-        if(query_ready[1] && query_valid[1] && opcode1==1 && query_epoch1==8'h0c) old_subscribe=tick;
+        if(query_ready[1] && query_valid[1] && opcode1==1 && query_epoch1==8'h0c) old_subscribe=tick-1;
         if(query_ready[1] && query_valid[1] && opcode1==2 && terminal_new>=0 && query_epoch1==8'h0c)
-            old_requery=tick;
+            old_requery=tick-1;
         if(query_ready[0] && query_valid[0]) client0_accepted=client0_accepted+1;
         if(query_ready[1] && query_valid[1]) client1_accepted=client1_accepted+1;
         if(reply_valid[1] && !reply_ready[1]) begin
@@ -63,3 +63,4 @@ module client_audit_probe;
         $finish;
     end
 endmodule
+
